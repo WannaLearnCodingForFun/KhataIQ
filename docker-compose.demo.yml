@@ -16,8 +16,8 @@ services:
     environment: *demo-env
 
   seed:
-    build: .
-    image: khataiq-app:${KHATAIQ_VERSION:-latest}
+    image: khataiq-app:${KHATAIQ_VERSION:-latest}   # built by migrate
+    pull_policy: never
     restart: "no"
     command: ["sh", "-c", "python scripts/seed_dev.py && python ops/load/prepare.py"]
     environment:
