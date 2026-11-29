@@ -1,9 +1,11 @@
 # Production-style stack on one host. Secrets come from .env.prod (never committed):
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 # See docs/deploy.md.
+# Five services run the same image. Only migrate builds it: if every service had `build: .`, Compose
+# would build it five times in parallel and the exports would race on the one tag ("already exists").
 x-app: &app
-  build: .
   image: khataiq-app:${KHATAIQ_VERSION:-latest}
+  pull_policy: never   # local image only; never look for it on Docker Hub
   restart: unless-stopped
   environment: &app-env
     KHATAIQ_ENVIRONMENT: prod
@@ -54,6 +56,7 @@ services:
 
   migrate:
     <<: *app
+    build: .
     restart: "no"
     command: ["alembic", "upgrade", "head"]
     environment:
